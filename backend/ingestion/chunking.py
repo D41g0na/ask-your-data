@@ -3,27 +3,36 @@ import uuid
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from backend.ingestion.models import ExtractedPage
+
 logger = logging.getLogger(__name__)
 
+_SEPARATORS = ["\n\n", "\n", "。", "!", "?", "、", " ", ""]
 
-def split_text_into_chunks(document_id, pages, chunk_size=500, chunk_overlap=100):
+
+def split_text_into_chunks(
+    document_id: str,
+    pages: list[ExtractedPage],
+    chunk_size: int = 500,
+    chunk_overlap: int = 100,
+) -> list[dict]:
     """Split extracted PDF pages into overlapping text chunks."""
 
     # Split the documents into chunks
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size, chunk_overlap=chunk_overlap
+        separators=_SEPARATORS,
+        keep_separator="end",
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
     )
 
     chunks = []
     chunk_index = 0
 
     for page in pages:
-        page_number = page["page"]
-        text = page["text"]
-        page_language = page.get("language")
-
-        if not text.strip():
-            continue  # Skip empty pages
+        page_number = page.page_number
+        text = page.text
+        page_language = page.language
 
         split_texts = splitter.split_text(text)
 
@@ -45,12 +54,12 @@ def split_text_into_chunks(document_id, pages, chunk_size=500, chunk_overlap=100
 
             chunk_index += 1
 
-        logger.info(
-            "Split %s pages into %s chunks (size: %s, overlap=%s)",
-            len(pages),
-            len(chunks),
-            chunk_size,
-            chunk_overlap,
-        )
+    logger.info(
+        "Split %s pages into %s chunks (size: %s, overlap=%s)",
+        len(pages),
+        len(chunks),
+        chunk_size,
+        chunk_overlap,
+    )
 
     return chunks

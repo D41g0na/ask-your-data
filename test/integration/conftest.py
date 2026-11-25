@@ -77,11 +77,13 @@ def clean_database() -> None:
 def document_id(clean_database: None) -> str:
     document_id = str(uuid.uuid4())
 
-    insert_document(
-        document_id,
-        filename="test_document.pdf",
-        file_path="/path/to/test_doc.txt",
-        metadata={"author": "John Doe"},
-    )
+    with get_connection() as conn:
+        insert_document(
+            conn,
+            document_id,
+            filename="test_document.pdf",
+            file_path="/path/to/test_doc.txt",
+            metadata={"author": "John Doe"},
+        )
 
-    return document_id
+        return document_id
