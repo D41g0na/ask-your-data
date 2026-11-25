@@ -17,9 +17,23 @@ and this project adheres to [Semantic Versionning](https://semver.org/).
 - Streamlit upload interface with metadata validation
 - Connection pooling and typed configuration from environment variables
 - Unit and integration test suites, run in CI GitHub Actions
+- Page-by-page extraction with fallback to Tesseract OCR
+- Script detection and language per page
+- Normalization of the Japanese and Latin text
+- Chunking that respects Japanese sentences
+- Verification at stratup of Tesseract data (`OcrConfigurationError`)
+- Settings `IngestionSettings`
 
 ### Changed
 - Schema creation now runs through `alembic upgrade head` instead of a Python function
+- The modules are reorganized into `ingestion/extraction/` and `text/`
+- Document and its chunks are inserted in one transaction
+- The `repository` functions receive the connection as a parameter
+
+### Fixed
+- The name of filed file can no longer be removed from the upload folder
+- Orphaned PDFs are deleted when indexing fails
 
 ### Removed
 - `backend/database/schema.py`: hard-coded table creation, replaced by Alembic migrations.
+- `extracted.py`, `chunk.py`, `services/ingestion_service.py` and `loguru` dependencies.

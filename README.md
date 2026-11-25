@@ -3,7 +3,8 @@ Ready-to-use chatbot to query your own data. You provide documents, the app inde
 
 ### Prerequisites
 
-Python 3.12+, uv, Docker
+- Python 3.12+, uv, Docker, Tesseract (languages : jpn, fra, eng)
+- Tesseract/Windows: place `*.traineddata` in tessdata folder.
 
 ### Installation
 
@@ -13,7 +14,22 @@ uv sync
 
 ### Configuration
 
-Copy `.env.example` in `.env` and `test/.env_test.example` in `test/.env_test.
+Copy `.env_example` into `.env` and `test/.env_test_example` into `test/.env_test`, then complete.
+
+
+### Ingestion settings
+
+All optional, set in `.env`.
+| Variable | Default | Description |
+|---|---|---|---|
+| `INGESTION_TESSDATA_DIR` | Tesseract default | Folder containing `*.traineddata` files |
+| `INGESTION_OCR_DPI` | `300` | Resolution used to render a page before OCR |
+| `INGESTION_OCR_DEFAULT_LANGUAGES` | `["ja", "en", "fr"]` | OCR languages when no hint is given. **JSON list.** Allowed: `ja`, `fr`, `en` |
+| `INGESTION_MIN_CHAR_LATIN` | `80` | Below this many characters, a Latin page is sent to OCR |
+| `INGESTION_MIN_CHAR_CJK` | `30` | Same threshold for Japanese pages |
+
+
+
 
 ### Database
 
@@ -25,11 +41,16 @@ Run Postgres, then `alembic upgrade head` to create schema.
 uv run streamlit run frontend.app
 ```
 
+### Extraction Pipeline
+
+Native text -> OCR if page contains to little text -> script detection -> language -> normalize -> chunks -> single DB transaction
+Supported languages : ja, fr, en
+
 ### Running the tests
 
-# Unit test only - no database required
-pytest test/unit
+#### - Unit test only - no database required
+```uv run pytest test/unit```
 
-# Integration tests - require the test database
-docker compose --profile test up -d
-pytest test/integration
+#### - Integration tests - require the test database
+```docker compose --profile test up -d --wait postgres_test```
+```uv run pytest test/integration```

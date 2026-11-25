@@ -2,7 +2,13 @@
 .vscode
 
 # Credentials
-.env*
+.env
+.env_test
+
+# Claude / Graphify
+.claude
+CLAUDE.md
+graphify-out
 
 
 # cache
