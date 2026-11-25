@@ -5,16 +5,16 @@ from pathlib import Path
 
 import streamlit as st
 
-from backend.database.repository_document import insert_document
 from backend.ingestion.pipeline import index_document
 from backend.logging_config import setup_logging
+from frontend.constants import LANGUAGE_LABELS, NO_TEXT_EXTRACTED, UPLOAD
 from frontend.utils.metadata_utils import clean_metadata, validate_metadata
 
 setup_logging()
 logger = logging.getLogger(__name__)
 
 
-st.title("Upload documents")
+st.title(UPLOAD)
 st.write("Add metadata to your documents. Metadata improves search and filtering.")
 
 # NOTA: quand passage sur Docker gérer le path pour le volume
@@ -24,6 +24,17 @@ INPUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
 st.subheader("1. Upload_file")
 
 uploaded_file = st.file_uploader("Choose a file", type=["pdf"], key="file_uploader")
+
+
+def format_language(code: str | None = None) -> str:
+    return LANGUAGE_LABELS[code]
+
+
+doc_language = st.selectbox(
+    "Document language (optional)",
+    list(LANGUAGE_LABELS),
+    format_func=format_language,
+)
 
 # Add metadata to the uploaded_file
 st.subheader("2. Add metadata")
@@ -43,10 +54,10 @@ base_metadata = {}
 added_metadata: dict[str, str] = {}
 reserved_keys = {
     "source",
-    "language",
     "uploaded_at",
     "page",
     "chunk_id",
+    "language_hint",
 }  # Example of reserved keys that should not be used by the user
 
 nb_metadata = st.number_input(
@@ -77,29 +88,30 @@ for i in range(nb_metadata):
 if uploaded_file:
     if st.button("Save file"):
         document_id = str(uuid.uuid4())
-        file_path = INPUT_DATA_DIR / f"{document_id}_{uploaded_file.name}"
+        file_path = INPUT_DATA_DIR / f"{document_id}_{Path(uploaded_file.name).name}"
 
         try:
             # Base metadata to be added to all documents
             base_metadata = {
                 "source": uploaded_file.name,
                 "uploaded_at": datetime.now().isoformat(),
+                "language_hint": doc_language,
             }
             final_metadata = {**base_metadata, **added_metadata}
 
             with open(file_path, "wb") as f:
                 f.write(uploaded_file.getbuffer())
 
-            insert_document(
+            nb_chunks = index_document(
                 document_id,
                 uploaded_file.name,
                 str(file_path),
                 final_metadata,
+                doc_language,
             )
 
-            nb_chunks = index_document(document_id, str(file_path))
-
         except Exception as e:
+            file_path.unlink(missing_ok=True)
             logger.exception(
                 "Ingestion failed for document_id=%s file=%s",
                 document_id,
@@ -108,11 +120,11 @@ if uploaded_file:
             st.error(f"An error occurred while saving the document: {e}")
         else:
             logger.info(
-                "Ingester document_id=%s into %d chunks", document_id, nb_chunks
+                "Ingested document_id=%s into %d chunks", document_id, nb_chunks
             )
             st.success(f"Document saved in database with ID: {document_id}")
 
             if nb_chunks == 0:
-                st.warning("No text could be extracted. Is this a scanned PDF?")
+                st.warning(NO_TEXT_EXTRACTED)
             else:
                 st.success(f"Document indexed into {nb_chunks} chunks.")

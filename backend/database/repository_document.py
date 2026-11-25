@@ -1,14 +1,13 @@
 import logging
 
+from psycopg import Connection
 from psycopg.types.json import Json
-
-from .connection import get_connection
 
 logger = logging.getLogger(__name__)
 
 
 def insert_document(
-    document_id: str, filename: str, file_path: str, metadata: dict
+    conn: Connection, document_id: str, filename: str, file_path: str, metadata: dict
 ) -> int:
     """Insert a new document into the database."""
 
@@ -17,6 +16,6 @@ def insert_document(
         VALUES (%s, %s, %s, %s);
     """
 
-    with get_connection() as conn, conn.cursor() as cur:
+    with conn.cursor() as cur:
         cur.execute(query, (document_id, filename, file_path, Json(metadata)))
         return cur.rowcount

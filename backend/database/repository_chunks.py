@@ -1,13 +1,12 @@
 import logging
 
+from psycopg import Connection
 from psycopg.types.json import Json
-
-from .connection import get_connection
 
 logger = logging.getLogger(__name__)
 
 
-def insert_chunks(chunks: list[dict]) -> int:
+def insert_chunks(conn: Connection, chunks: list[dict]) -> int:
     """Insert a batch of chunks into the database in a single transaction."""
 
     if not chunks:
@@ -44,6 +43,6 @@ def insert_chunks(chunks: list[dict]) -> int:
         for c in chunks
     ]
 
-    with get_connection() as conn, conn.cursor() as cur:
+    with conn.cursor() as cur:
         cur.executemany(query, values)
         return cur.rowcount
