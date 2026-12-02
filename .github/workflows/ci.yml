@@ -9,7 +9,7 @@ jobs:
 
         services:
             postgres:
-                image: postgres:15
+                image: pgvector/pgvector:pg15
                 env:
                     POSTGRES_DB: ask_your_data_test
                     POSTGRES_USER: postgres
@@ -40,6 +40,12 @@ jobs:
             
             - name: Install dependencies
               run: uv sync --locked
+
+            - name: Install Tesseract
+              run: |
+                sudo apt-get update
+                sudo apt-get install -y tesseract-ocr tesseract-ocr-jpn tesseract-ocr-fra
+                echo "INGESTION_TESSDATA_DIR=$(dirname "$(dpkg -L tesseract-ocr-eng | grep eng.traineddata)")" >> "$GITHUB_ENV"
             
             - name: Launch tests                
               run: uv run pytest -v

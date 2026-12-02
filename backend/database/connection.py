@@ -2,6 +2,7 @@ import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 
+from pgvector.psycopg import register_vector
 from psycopg import Connection
 from psycopg_pool import ConnectionPool
 
@@ -22,6 +23,7 @@ def get_pool() -> ConnectionPool:
             max_size=10,
             open=False,
             check=ConnectionPool.check_connection,
+            configure=register_vector,
             name="ask_your_data",
         )
         pool.open()

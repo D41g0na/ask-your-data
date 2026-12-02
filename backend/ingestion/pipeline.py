@@ -5,6 +5,7 @@ from backend.database.connection import get_connection
 from backend.database.repository_chunks import insert_chunks
 from backend.database.repository_document import insert_document
 from backend.ingestion.chunking import split_text_into_chunks
+from backend.ingestion.embedding import embed_chunks
 from backend.ingestion.extraction.orchestrator import extract_document
 
 logger = logging.getLogger(__name__)
@@ -23,6 +24,7 @@ def index_document(
 
     pages = extract_document(file_path, language_hint)
     chunks = split_text_into_chunks(document_id, pages)
+    chunks = embed_chunks(chunks)
 
     with get_connection() as conn:
         insert_document(conn, document_id, filename, str(file_path), metadata)

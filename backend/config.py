@@ -6,7 +6,11 @@ from psycopg.conninfo import make_conninfo
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from backend.constants import LANGUAGE_TO_TESSERACT
+from backend.constants import (
+    EMBEDDING_DIMENSION,
+    EMBEDDING_MODEL_NAME,
+    LANGUAGE_TO_TESSERACT,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -70,6 +74,21 @@ class IngestionSettings(BaseSettings):
         return value
 
 
+class EmbeddingSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_ignore_empty=True,
+        env_prefix="EMBEDDING_",
+        extra="ignore",
+        frozen=True,
+    )
+
+    # Constant for embedding.py
+    model_name: str = EMBEDDING_MODEL_NAME
+    dimension: int = EMBEDDING_DIMENSION
+    batch_size: int = 32
+
+
 @lru_cache(maxsize=1)
 def get_database_settings() -> DatabaseSettings:
     return DatabaseSettings()  # type: ignore[call-arg]
@@ -78,3 +97,8 @@ def get_database_settings() -> DatabaseSettings:
 @lru_cache(maxsize=1)
 def get_ingestion_settings() -> IngestionSettings:
     return IngestionSettings()  # type: ignore[call-arg]
+
+
+@lru_cache(maxsize=1)
+def get_embedding_settings() -> EmbeddingSettings:
+    return EmbeddingSettings()

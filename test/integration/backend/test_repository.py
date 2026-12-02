@@ -31,6 +31,7 @@ def test_insert_chunks(document_id):
             "page_end": 1,
             "content": f"Test chunk{i}",
             "language": "fr",
+            "embedding": [0.0] * 384,
         }
         for i in range(3)
     ]

@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
-and this project adheres to [Semantic Versionning](https://semver.org/).
+and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
@@ -21,14 +21,20 @@ and this project adheres to [Semantic Versionning](https://semver.org/).
 - Script detection and language per page
 - Normalization of the Japanese and Latin text
 - Chunking that respects Japanese sentences
-- Verification at stratup of Tesseract data (`OcrConfigurationError`)
+- Verification at startup of Tesseract data (`OcrConfigurationError`)
 - Settings `IngestionSettings`
+- Embeddings of chunks with `intfloat/multilingual-e5-small` (384 dimensions, normalized, prefix `passage:`)
+- Vector storage pgvector: column `chunks.embedding` and HNSW cosinus index (revision `ce0cc87ebcf1`)
+- Settings `EmbeddingSettings`
 
 ### Changed
 - Schema creation now runs through `alembic upgrade head` instead of a Python function
 - The modules are reorganized into `ingestion/extraction/` and `text/`
 - Document and its chunks are inserted in one transaction
 - The `repository` functions receive the connection as a parameter
+- Postgres `postgres:15` -> `pgvector/pgvector:pg15` (Docker Compose and CI)
+- The pipeline calculates embeddings before opening the transaction
+- `vector` type is recorded on each connection in the pool
 
 ### Fixed
 - The name of filed file can no longer be removed from the upload folder
@@ -37,3 +43,4 @@ and this project adheres to [Semantic Versionning](https://semver.org/).
 ### Removed
 - `backend/database/schema.py`: hard-coded table creation, replaced by Alembic migrations.
 - `extracted.py`, `chunk.py`, `services/ingestion_service.py` and `loguru` dependencies.
+- `faiss-cpu` dependencies, unused
