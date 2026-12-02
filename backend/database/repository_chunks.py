@@ -24,9 +24,10 @@ def insert_chunks(conn: Connection, chunks: list[dict]) -> int:
             page_end,
             content,
             metadata,
-            language
+            language,
+            embedding
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);
     """
 
     values = [
@@ -39,6 +40,7 @@ def insert_chunks(conn: Connection, chunks: list[dict]) -> int:
             c["content"],
             Json(c.get("metadata", {})),
             c["language"],
+            c["embedding"],
         )
         for c in chunks
     ]
