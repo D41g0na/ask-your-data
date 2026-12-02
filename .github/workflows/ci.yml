@@ -40,6 +40,12 @@ jobs:
             
             - name: Install dependencies
               run: uv sync --locked
+
+            - name: Install Tesseract
+              run: |
+                sudo apt-get update
+                sudo apt-get install -y teseract-ocr tesseract-ocr-jpn tesseract-ocr-fra
+                echo "INGESTION_TESSDATA_DIR=$(dirname "$(dpkg -L tesseract-ocr-eng | grep eng.traineddata)")" >> "$GITHUB_ENV"
             
             - name: Launch tests                
               run: uv run pytest -v
