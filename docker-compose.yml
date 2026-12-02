@@ -1,6 +1,7 @@
 services:
   # Streamlit application
   streamlit:
+    profiles: ["app"]
     build:
       context: ./frontend
     ports:
@@ -9,7 +10,7 @@ services:
       - postgres
   # PostgreSQL database
   postgres:
-    image: postgres:15
+    image: pgvector/pgvector:pg15
     container_name: ask-your-data-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -28,7 +29,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
-    image: postgres:15
+    image: pgvector/pgvector:pg15
     container_name: ask-your-data-postgres-test
     environment:
       POSTGRES_USER: postgres
