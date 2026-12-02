@@ -1,15 +1,15 @@
 ### Phase 1 - MVP
 
 #### Product
-- Upload 1 document (PDF)
+- [x] Upload 1 document (PDF)
 - Ask a query
 - Obtain an answer
 
 #### Tech
--Text extraction (PyMuPDF OK)
-- Chunking
-- Embeddings
-- Vector storage
+- [x] Text extraction (PyMuPDF OK)
+- [x] Chunking
+- [x] Embeddings
+- [x] Vector storage
 
 #### IA
 - RAG
@@ -17,7 +17,7 @@
 
 #### UI
 - Streamlit
-    - Upload
+    - [x] Upload
     - Query
     - Answer
 
