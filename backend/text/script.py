@@ -19,13 +19,15 @@ class Script(str, Enum):
 
 
 def contains_kana(text: str) -> bool:
+    """Return True if the text contains hiragana or katakana."""
     return bool(_KANA_RE.search(text))
 
 
 def detect_script(text: str) -> Script:
-    """
-    Detect which script the text is written in.
-    Returns Script.LATIN, Script.CJK or Script.UNKNOWN.
+    """Detect which script the text is written in.
+
+    Returns:
+        Script.LATIN, Script.CJK or Script.UNKNOWN.
     """
     cjk = len(_CJK_RE.findall(text))
     latin = len(_LATIN_RE.findall(text))

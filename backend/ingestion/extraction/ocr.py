@@ -11,13 +11,14 @@ OCR_FALLBACK_LANGUAGE = "en"
 def resolve_ocr_languages(
     language_hint: str | None, default_languages: list[str]
 ) -> list[str]:
-    """Resolve the language for Tesseract.
+    """Choose the OCR languages from the hint.
+
     Cases:
         - Language hint is None, return default language.
         - Language hint is english, return english.
         - Language hint is another language, return language hint + english.
-        Sometimes words can be in english in a foreign text. We need to cover these cases."""
-
+        Sometimes words can be in english in a foreign text. We need to cover these cases.
+    """
     if language_hint is None:
         return list(default_languages)
     elif language_hint == OCR_FALLBACK_LANGUAGE:
@@ -49,6 +50,11 @@ def check_ocr_languages(languages: list[str], tessdata_dir: str | None) -> None:
 
 
 def to_tesseract_languages(languages: list[str]) -> str:
+    """Convert language codes to a Tesseract language string, e.g. "jpn+eng".
+
+    Raises:
+        KeyError: if a language is not supported.
+    """
     tesseract_code = []
     for language in languages:
         code = LANGUAGE_TO_TESSERACT[language]
@@ -63,6 +69,7 @@ def extract_ocr(
     dpi: int,
     tessdata_dir: str | None,
 ) -> str:
+    """Render the page as an image and return the text read by Tesseract."""
     tesseract_languages = to_tesseract_languages(languages)
     text_page = page.get_textpage_ocr(
         language=tesseract_languages, dpi=dpi, full=True, tessdata=tessdata_dir

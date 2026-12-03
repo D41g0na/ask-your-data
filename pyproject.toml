@@ -47,3 +47,14 @@ module = ["langdetect.*", "neologdn"]
 ignore_missing_imports = true
 
 [tool.ruff]
+
+[tool.ruff.lint]
+extend-select = ["D"]
+ignore = ["D100", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"test/**" = ["D"]
+"migrations/**" = ["D"]

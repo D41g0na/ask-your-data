@@ -8,7 +8,6 @@ logger = logging.getLogger(__name__)
 
 def insert_chunks(conn: Connection, chunks: list[dict]) -> int:
     """Insert a batch of chunks into the database in a single transaction."""
-
     if not chunks:
         logger.warning(
             "Insert_chunks called with an empty chunk_list - nothing inserted"

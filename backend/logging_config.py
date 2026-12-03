@@ -19,5 +19,7 @@ def setup_logging(level: str | None = None) -> None:
 
     # Third-party libraries are chatty at DEBUG - keep them out of the way.
     logging.getLogger("psycopg").setLevel(logging.WARNING)
+    logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
+    logging.getLogger("huggingface_hub").setLevel(logging.WARNING)
 
     _CONFIGURED = True

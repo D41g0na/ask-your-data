@@ -64,15 +64,22 @@ def test_extract_page_txt_empty_ocr_keeps_native(
     mock_ocr.assert_called()
 
 
-@patch(
-    f"{ORCHESTRATOR}.extract_ocr",
-    side_effect=pymupdf.mupdf.FzErrorBase(1, "OCR failed"),
+@pytest.mark.parametrize(
+    "error",
+    [
+        pymupdf.mupdf.FzErrorBase(1, "OCR failed"),
+        RuntimeError("Tesseract is not installed"),
+    ],
+    ids=["mupdf_error", "tesseract_missing"],
 )
+@patch(f"{ORCHESTRATOR}.extract_ocr")
 @patch(f"{ORCHESTRATOR}.page_needs_ocr", return_value=True)
 @patch(f"{ORCHESTRATOR}.extract_native", return_value="native text")
 def test_extract_page_text_ocr_error_keeps_native(
-    mock_native, mock_needs_ocr, mock_ocr, page, settings
+    mock_native, mock_needs_ocr, mock_ocr, error, page, settings
 ):
+    mock_ocr.side_effect = error
+
     result = extract_page_text(page, ["en"], settings)
 
     assert result == ("native text", ExtractionMethod.OCR_FAILED)

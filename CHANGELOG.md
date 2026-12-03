@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - The name of filed file can no longer be removed from the upload folder
 - Orphaned PDFs are deleted when indexing fails
+- An OCR failure (e;g. Tesseract missing) now marks the page `OCR_Failed` instead of failing the whole document
 
 ### Removed
 - `backend/database/schema.py`: hard-coded table creation, replaced by Alembic migrations.

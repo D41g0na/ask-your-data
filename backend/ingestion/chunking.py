@@ -17,7 +17,6 @@ def split_text_into_chunks(
     chunk_overlap: int = 100,
 ) -> list[dict]:
     """Split extracted PDF pages into overlapping text chunks."""
-
     # Split the documents into chunks
     splitter = RecursiveCharacterTextSplitter(
         separators=_SEPARATORS,

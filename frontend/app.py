@@ -1,16 +1,10 @@
-import logging
 from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
 
-from backend.logging_config import setup_logging
-
 load_dotenv()
 
-
-setup_logging()
-logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).parent
 LOGO_PATH = BASE_DIR / "ask_your_data.png"
