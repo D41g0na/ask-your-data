@@ -1,13 +1,9 @@
-import logging
 import re
 import unicodedata
 
 import neologdn
 
 from backend.text.script import CJK_CHARS
-
-logger = logging.getLogger(__name__)
-
 
 _MULTI_NEWLINE_RE = re.compile(r"\n{3,}")
 _TRAILING_SPACES_RE = re.compile(r"[ \t]+\n")
@@ -18,9 +14,7 @@ _MULTI_SPACE_RE = re.compile(r"[ \t]+")
 
 
 def normalize_text(text: str, language: str) -> str:
-    """
-    Normalize text based on the detected language.
-    """
+    """Normalize text based on the detected language."""
     if language == "ja":
         # Normalize Japanese text
         text = _normalize_japanese(text)
@@ -31,12 +25,14 @@ def normalize_text(text: str, language: str) -> str:
 
 
 def _normalize_japanese(text: str) -> str:
+    """Convert full-width characters and unify Japanese punctuation."""
     text = neologdn.normalize(text)
     text = _CJK_LINE_BREAK_RE.sub("", text)
     return text
 
 
 def _normalize_latin(text: str) -> str:
+    """Remove trailing spaces, remove hyphen break and keep line break spaces."""
     text = unicodedata.normalize("NFKC", text)
     text = _TRAILING_SPACES_RE.sub("\n", text)  # "word \n" -> "word\n" before joining
     text = _HYPHEN_BREAK_RE.sub("", text)  # "infor-\nmation" -> "information"
@@ -46,6 +42,7 @@ def _normalize_latin(text: str) -> str:
 
 
 def _normalize_paragraphs(text: str) -> str:
+    """Remove trailing spaces and keep line break spaces."""
     text = _TRAILING_SPACES_RE.sub("\n", text)
     text = _MULTI_NEWLINE_RE.sub("\n\n", text)
     return text.strip()

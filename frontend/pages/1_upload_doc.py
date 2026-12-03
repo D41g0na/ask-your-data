@@ -27,6 +27,7 @@ uploaded_file = st.file_uploader("Choose a file", type=["pdf"], key="file_upload
 
 
 def format_language(code: str | None = None) -> str:
+    """Return the display label of a language code for the select box."""
     return LANGUAGE_LABELS[code]
 
 

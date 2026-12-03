@@ -16,6 +16,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class DatabaseSettings(BaseSettings):
+    """PostgreSQL connection settings, read from POSTGRES_* variables."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_ignore_empty=True,
@@ -32,6 +34,7 @@ class DatabaseSettings(BaseSettings):
 
     @property
     def conninfo(self) -> str:
+        """Return the psycopg connection string."""
         return make_conninfo(
             host=self.host,
             port=self.port,
@@ -47,6 +50,8 @@ class DatabaseSettings(BaseSettings):
 
 
 class IngestionSettings(BaseSettings):
+    """PDF extraction and OCR settings, read from INGESTION_* variables."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_ignore_empty=True,
@@ -67,6 +72,7 @@ class IngestionSettings(BaseSettings):
     @field_validator("ocr_default_languages")
     @classmethod
     def _check_supported_languages(cls, value: list[str]) -> list[str]:
+        """Reject OCR languages that have no Tesseract mapping."""
         unsupported = set(value) - set(LANGUAGE_TO_TESSERACT)
         if unsupported:
             raise ValueError(f"Unsupported OCR languages: {sorted(unsupported)}")
@@ -75,6 +81,8 @@ class IngestionSettings(BaseSettings):
 
 
 class EmbeddingSettings(BaseSettings):
+    """Embedding settings, read from EMBEDDING_* variables."""
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_ignore_empty=True,
@@ -91,14 +99,17 @@ class EmbeddingSettings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_database_settings() -> DatabaseSettings:
+    """Return the cached database settings."""
     return DatabaseSettings()  # type: ignore[call-arg]
 
 
 @lru_cache(maxsize=1)
 def get_ingestion_settings() -> IngestionSettings:
+    """Return the cached ingestion settings."""
     return IngestionSettings()  # type: ignore[call-arg]
 
 
 @lru_cache(maxsize=1)
 def get_embedding_settings() -> EmbeddingSettings:
+    """Return the cached embedding settings."""
     return EmbeddingSettings()

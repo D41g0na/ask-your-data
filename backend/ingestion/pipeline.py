@@ -19,7 +19,6 @@ def index_document(
     language_hint: str | None = None,
 ) -> int:
     """Extraction and indexing of a PDF document into database."""
-
     logger.info("Indexing document_id=%s from %s", document_id, file_path)
 
     pages = extract_document(file_path, language_hint)

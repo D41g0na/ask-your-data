@@ -25,16 +25,23 @@ def extract_page_text(
     ocr_languages: list[str],
     settings: IngestionSettings,
 ) -> tuple[str, ExtractionMethod]:
+    """Determine the extraction method.
+
+    Returns:
+        Text and extraction method.
+    """
     native_text = extract_native(page)
     script = detect_script(native_text)
+
     if not page_needs_ocr(native_text, script, settings):
+        logger.debug("OCR failed page=%s languages=%s", page.number + 1, ocr_languages)
         return native_text, ExtractionMethod.NATIVE
 
     try:
         ocr_text = extract_ocr(
             page, ocr_languages, settings.ocr_dpi, settings.tessdata_dir
         )
-    except pymupdf.mupdf.FzErrorBase:
+    except (pymupdf.mupdf.FzErrorBase, RuntimeError):
         logger.warning(
             "OCR failed page=%s languages=%s",
             page.number + 1,
@@ -54,9 +61,7 @@ def extract_document(
     language_hint: str | None = None,
     settings: IngestionSettings | None = None,
 ) -> list[ExtractedPage]:
-    """
-    Orchestrator function to extract text from a PDF document.
-    """
+    """Orchestrator function to extract text from a PDF document."""
     settings = settings or get_ingestion_settings()
     pages: list[ExtractedPage] = []
     skipped = 0

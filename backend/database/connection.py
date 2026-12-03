@@ -14,6 +14,11 @@ _pool: ConnectionPool | None = None
 
 
 def get_pool() -> ConnectionPool:
+    """Return the shared connection pool, opening it on first call.
+
+    Raises:
+        PoolTimeout: if no connection can be opened, e.g. when the vector extension is missing.
+    """
     global _pool
 
     if _pool is None:
@@ -43,13 +48,17 @@ def get_pool() -> ConnectionPool:
 
 @contextmanager
 def get_connection() -> Generator[Connection]:
+    """Yield a pooled connection, committed on success and rolled back on error."""
     with get_pool().connection() as conn:
         yield conn
 
 
 def close_pool() -> None:
+    """Close the connection pool if it is open."""
     global _pool
 
     if _pool is not None:
         _pool.close()
         _pool = None
+
+        logger.info("Connection pool closed.")

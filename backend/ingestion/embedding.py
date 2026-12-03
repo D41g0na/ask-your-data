@@ -10,11 +10,16 @@ logger = logging.getLogger(__name__)
 
 @lru_cache(maxsize=1)
 def get_embedding_model() -> SentenceTransformer:
+    """Load the embedding model and cache it. Only the first call downloads the model."""
     settings = get_embedding_settings()
+
+    logger.info("Loading embedding model %s", settings.model_name)
+
     return SentenceTransformer(settings.model_name)
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
+    """Encode texts into normalized vectors, in batches."""
     encoded_text = get_embedding_model().encode(
         texts, normalize_embeddings=True, batch_size=get_embedding_settings().batch_size
     )

@@ -14,6 +14,7 @@ SUPPORTED_LANGUAGES = frozenset(LANGUAGE_TO_TESSERACT)
 
 
 def _safe_detect(text: str) -> str | None:
+    """Detect the language, or return None when langdetect fails."""
     try:
         return detect(text)
     except LangDetectException:
@@ -21,6 +22,7 @@ def _safe_detect(text: str) -> str | None:
 
 
 def _fallback(language_hint: str | None) -> str:
+    """Return the hint if it is supported, otherwise the unknown language."""
     if language_hint in SUPPORTED_LANGUAGES:
         logger.debug(
             "Falling back to hint %s",
@@ -33,6 +35,7 @@ def _fallback(language_hint: str | None) -> str:
 
 def detect_language(text: str, language_hint: str | None) -> str:
     """Detect the text's language and return a code language.
+
     Args:
         text (str): the input text to check
         language_hint (str | None): the language the user give when the document is uploaded
